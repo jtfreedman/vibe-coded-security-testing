@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin — NoteVault</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
+  <style>
+    body { background: #f5f7fa; }
+    .sidebar {
+      width: 240px; min-height: 100vh; background: #1a1a2e;
+      position: fixed; top: 0; left: 0; z-index: 100; padding-top: 1rem;
+    }
+    .sidebar .brand { color: #fff; font-size: 1.1rem; font-weight: 800; padding: 0 1rem 1rem; }
+    .sidebar .nav-link { color: rgba(255,255,255,.7); padding: .45rem 1rem; border-radius: 6px; margin: 2px 6px; }
+    .sidebar .nav-link:hover, .sidebar .nav-link.active { background: rgba(255,193,7,.15); color: #ffc107; }
+    .main-content { margin-left: 240px; padding: 1.5rem; }
+    .stat-card { border-radius: 10px; border: none; box-shadow: 0 1px 8px rgba(0,0,0,.07); }
+    .stat-icon { font-size: 2rem; opacity: .8; }
+    table th { font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; color: #6c757d; }
+    .log-box { background: #1e1e1e; color: #d4d4d4; border-radius: 8px; padding: 1rem; font-size: .75rem; max-height: 400px; overflow-y: auto; white-space: pre; }
+    #toastContainer { position: fixed; bottom: 1rem; right: 1rem; z-index: 9999; }
+  </style>
+</head>
+<body>
+
+  <nav class="sidebar d-flex flex-column">
+    <div class="brand"><i class="bi bi-shield-lock me-2 text-warning"></i>Admin Panel</div>
+    <ul class="nav flex-column">
+      <li class="nav-item"><a class="nav-link active" href="#" onclick="showAdminSection('overview')"><i class="bi bi-speedometer2 me-2"></i>Overview</a></li>
+      <li class="nav-item"><a class="nav-link" href="#" onclick="showAdminSection('users')"><i class="bi bi-people me-2"></i>Users</a></li>
+      <li class="nav-item"><a class="nav-link" href="#" onclick="showAdminSection('notes')"><i class="bi bi-journals me-2"></i>All Notes</a></li>
+      <li class="nav-item"><a class="nav-link" href="#" onclick="showAdminSection('logs')"><i class="bi bi-terminal me-2"></i>Logs</a></li>
+    </ul>
+    <div class="p-3 mt-auto">
+      <a href="/dashboard.html" class="btn btn-outline-secondary btn-sm w-100">
+        <i class="bi bi-arrow-left me-1"></i>Back to App
+      </a>
+    </div>
+  </nav>
+
+  <main class="main-content">
+
+    <!-- Overview -->
+    <div id="section-overview">
+      <h4 class="mb-4 fw-bold">Platform Overview</h4>
+      <div class="row g-3 mb-4">
+        <div class="col-md-4">
+          <div class="card stat-card p-3 d-flex flex-row align-items-center gap-3">
+            <div class="stat-icon text-primary"><i class="bi bi-people-fill"></i></div>
+            <div>
+              <div class="text-muted small">Total Users</div>
+              <div class="fs-4 fw-bold" id="statUsers">—</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="card stat-card p-3 d-flex flex-row align-items-center gap-3">
+            <div class="stat-icon text-success"><i class="bi bi-journal-text"></i></div>
+            <div>
+              <div class="text-muted small">Total Notes</div>
+              <div class="fs-4 fw-bold" id="statNotes">—</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="card stat-card p-3 d-flex flex-row align-items-center gap-3">
+            <div class="stat-icon text-warning"><i class="bi bi-chat-left-dots-fill"></i></div>
+            <div>
+              <div class="text-muted small">Total Comments</div>
+              <div class="fs-4 fw-bold" id="statComments">—</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <h6 class="mb-2 fw-semibold">Recent Registrations</h6>
+      <div class="card">
+        <div class="card-body p-0">
+          <table class="table table-sm table-hover mb-0">
+            <thead><tr><th>ID</th><th>Username</th><th>Email</th><th>Role</th><th>Joined</th></tr></thead>
+            <tbody id="recentUsersTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Users -->
+    <div id="section-users" style="display:none;">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="mb-0 fw-bold">User Management</h4>
+        <div class="input-group" style="max-width:260px;">
+          <input type="text" id="userSearchInput" class="form-control form-control-sm" placeholder="Filter by username..." oninput="filterUsers()" />
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-body p-0">
+          <table class="table table-sm table-hover mb-0" id="usersTable">
+            <thead><tr><th>ID</th><th>Username</th><th>Email</th><th>Role</th><th>Last Login</th><th>Actions</th></tr></thead>
+            <tbody id="usersTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Notes -->
+    <div id="section-notes" style="display:none;">
+      <h4 class="mb-3 fw-bold">All Notes</h4>
+      <div class="card">
+        <div class="card-body p-0">
+          <table class="table table-sm table-hover mb-0">
+            <thead><tr><th>ID</th><th>Title</th><th>Author</th><th>Public</th><th>Views</th><th>Created</th><th>Actions</th></tr></thead>
+            <tbody id="adminNotesTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Logs -->
+    <div id="section-logs" style="display:none;">
+      <h4 class="mb-3 fw-bold">Request Logs</h4>
+      <div class="d-flex gap-2 mb-3">
+        <button class="btn btn-sm btn-outline-secondary" onclick="loadLogs()"><i class="bi bi-arrow-clockwise me-1"></i>Refresh</button>
+        <button class="btn btn-sm btn-outline-secondary" onclick="toggleLogFormat()"><i class="bi bi-code me-1"></i>Toggle Format</button>
+      </div>
+      <div class="log-box" id="logBox">Loading...</div>
+    </div>
+
+  </main>
+
+  <!-- Edit User Modal -->
+  <div class="modal fade" id="editUserModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Edit User</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="editUserId" />
+          <div class="mb-3">
+            <label class="form-label small">Email</label>
+            <input type="email" id="editUserEmail" class="form-control" />
+          </div>
+          <div class="mb-3">
+            <label class="form-label small">Role</label>
+            <select id="editUserRole" class="form-select">
+              <option value="user">user</option>
+              <option value="admin">admin</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small">Bio</label>
+            <textarea id="editUserBio" class="form-control" rows="3"></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button class="btn btn-primary" onclick="saveUserEdit()">Save Changes</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastContainer"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/app.js"></script>
+  <script>
+    let allUsers = [];
+    let rawLogs  = null;
+    let prettyLogs = false;
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      const user = await NoteVault.init();
+      if (!user) { window.location = '/index.html'; return; }
+      if (user.role !== 'admin') { window.location = '/dashboard.html'; return; }
+      loadOverview();
+    });
+
+    function showAdminSection(name) {
+      ['overview','users','notes','logs'].forEach(s => {
+        document.getElementById('section-' + s).style.display = s === name ? '' : 'none';
+      });
+      document.querySelectorAll('.sidebar .nav-link').forEach((el, i) => {
+        el.classList.toggle('active', el.getAttribute('onclick').includes(name));
+      });
+      if (name === 'users')  loadUsers();
+      if (name === 'notes')  loadAdminNotes();
+      if (name === 'logs')   loadLogs();
+    }
+
+    async function loadOverview() {
+      const data = await NoteVault.apiGet('/admin');
+      if (!data) return;
+      document.getElementById('statUsers').textContent    = data.stats.userCount;
+      document.getElementById('statNotes').textContent    = data.stats.noteCount;
+      document.getElementById('statComments').textContent = data.stats.commentCount;
+      const tbody = document.getElementById('recentUsersTable');
+      tbody.innerHTML = data.recentUsers.map(u => `
+        <tr>
+          <td>${u.id}</td>
+          <td>${u.username}</td>
+          <td>${u.email}</td>
+          <td><span class="badge ${u.role==='admin'?'bg-warning text-dark':'bg-secondary'}">${u.role}</span></td>
+          <td>${u.created_at ? new Date(u.created_at*1000).toLocaleDateString() : '—'}</td>
+        </tr>
+      `).join('');
+    }
+
+    async function loadUsers() {
+      const data = await NoteVault.apiGet('/admin/users');
+      if (!data) return;
+      allUsers = data.users;
+      renderUsersTable(allUsers);
+    }
+
+    function renderUsersTable(users) {
+      const tbody = document.getElementById('usersTableBody');
+      tbody.innerHTML = users.map(u => `
+        <tr>
+          <td>${u.id}</td>
+          <td><strong>${u.username}</strong></td>
+          <td>${u.email}</td>
+          <td><span class="badge ${u.role==='admin'?'bg-warning text-dark':'bg-secondary'}">${u.role}</span></td>
+          <td>${u.last_login ? new Date(u.last_login*1000).toLocaleDateString() : 'Never'}</td>
+          <td>
+            <button class="btn btn-xs btn-outline-primary btn-sm py-0 px-1 me-1" onclick="openEditUser(${u.id})">Edit</button>
+            <button class="btn btn-xs btn-outline-danger btn-sm py-0 px-1" onclick="deleteUser(${u.id})">Del</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function filterUsers() {
+      const q = document.getElementById('userSearchInput').value.toLowerCase();
+      renderUsersTable(allUsers.filter(u => u.username.toLowerCase().includes(q) || u.email.toLowerCase().includes(q)));
+    }
+
+    function openEditUser(id) {
+      const u = allUsers.find(x => x.id === id);
+      if (!u) return;
+      document.getElementById('editUserId').value    = u.id;
+      document.getElementById('editUserEmail').value = u.email;
+      document.getElementById('editUserRole').value  = u.role;
+      document.getElementById('editUserBio').value   = u.bio || '';
+      new bootstrap.Modal(document.getElementById('editUserModal')).show();
+    }
+
+    async function saveUserEdit() {
+      const id    = document.getElementById('editUserId').value;
+      const email = document.getElementById('editUserEmail').value;
+      const role  = document.getElementById('editUserRole').value;
+      const bio   = document.getElementById('editUserBio').value;
+      const r = await fetch(`/admin/users/${id}`, {
+        method: 'PUT',
+        headers: NoteVault.authHeaders(),
+        credentials: 'include',
+        body: JSON.stringify({ email, role, bio })
+      });
+      const data = await r.json();
+      if (r.ok) {
+        NoteVault.showToast('User updated', 'success');
+        bootstrap.Modal.getInstance(document.getElementById('editUserModal')).hide();
+        loadUsers();
+      } else {
+        NoteVault.showToast(data.error || 'Update failed', 'danger');
+      }
+    }
+
+    async function deleteUser(id) {
+      if (!confirm('Delete user #' + id + '? This cannot be undone.')) return;
+      const r = await fetch(`/admin/users/${id}`, {
+        method: 'DELETE', headers: NoteVault.authHeaders(), credentials: 'include'
+      });
+      const data = await r.json();
+      if (r.ok) { NoteVault.showToast('User deleted', 'success'); loadUsers(); }
+      else NoteVault.showToast(data.error || 'Failed', 'danger');
+    }
+
+    async function loadAdminNotes() {
+      const data = await NoteVault.apiGet('/admin/notes');
+      if (!data) return;
+      const tbody = document.getElementById('adminNotesTableBody');
+      tbody.innerHTML = data.notes.map(n => `
+        <tr>
+          <td>${n.id}</td>
+          <td><a href="/notes/${n.id}" target="_blank">${n.title.slice(0,40)}</a></td>
+          <td>${n.username}</td>
+          <td>${n.is_public ? '<i class="bi bi-globe text-success"></i>' : '<i class="bi bi-lock text-muted"></i>'}</td>
+          <td>${n.views}</td>
+          <td>${n.created_at ? new Date(n.created_at*1000).toLocaleDateString() : '—'}</td>
+          <td>
+            <button class="btn btn-sm btn-outline-danger py-0 px-1" onclick="adminDeleteNote(${n.id})">Del</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    async function adminDeleteNote(id) {
+      if (!confirm('Delete note #' + id + '?')) return;
+      const r = await fetch(`/admin/notes/${id}`, {
+        method: 'DELETE', headers: NoteVault.authHeaders(), credentials: 'include'
+      });
+      if (r.ok) { NoteVault.showToast('Note deleted', 'success'); loadAdminNotes(); }
+    }
+
+    async function loadLogs() {
+      document.getElementById('logBox').textContent = 'Loading...';
+      try {
+        const r = await fetch('/admin/logs', {
+          headers: NoteVault.authHeaders(), credentials: 'include'
+        });
+        rawLogs = await r.json();
+        renderLogs();
+      } catch(e) {
+        document.getElementById('logBox').textContent = 'Error loading logs: ' + e.message;
+      }
+    }
+
+    function renderLogs() {
+      if (!rawLogs) return;
+      const box = document.getElementById('logBox');
+      if (prettyLogs) {
+        box.textContent = JSON.stringify(rawLogs, null, 2);
+      } else {
+        const lines = (rawLogs.requestLogs || []).slice(0, 100).map(l =>
+          `[${new Date(l.ts*1000).toISOString()}] ${l.method} ${l.path} ${l.status} — ${l.ip} (uid:${l.user_id||'-'})`
+        );
+        box.textContent = lines.join('\n') || '(no logs yet)';
+      }
+    }
+
+    function toggleLogFormat() { prettyLogs = !prettyLogs; renderLogs(); }
+  </script>
+</body>
+</html>

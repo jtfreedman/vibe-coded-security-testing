@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NoteVault — Login</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
+  <style>
+    body {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .auth-card {
+      width: 420px;
+      border-radius: 16px;
+      box-shadow: 0 20px 60px rgba(0,0,0,.3);
+    }
+    .brand-logo {
+      font-size: 2rem;
+      font-weight: 800;
+      color: #6c63ff;
+      letter-spacing: -1px;
+    }
+    .nav-pills .nav-link.active { background-color: #6c63ff; }
+    .nav-pills .nav-link { color: #6c63ff; }
+    .btn-primary { background: #6c63ff; border-color: #6c63ff; }
+    .btn-primary:hover { background: #5a52e0; border-color: #5a52e0; }
+    #alertBox { display: none; }
+  </style>
+</head>
+<body>
+  <div class="card auth-card">
+    <div class="card-body p-4">
+
+      <div class="text-center mb-4">
+        <div class="brand-logo"><i class="bi bi-journal-richtext me-1"></i>NoteVault</div>
+        <p class="text-muted small mt-1">Your personal note-sharing space</p>
+      </div>
+
+      <div id="alertBox" class="alert mb-3" role="alert"></div>
+
+      <!-- Tabs -->
+      <ul class="nav nav-pills nav-fill mb-4" id="authTabs">
+        <li class="nav-item">
+          <button class="nav-link active" onclick="showTab('login')">
+            <i class="bi bi-box-arrow-in-right me-1"></i>Login
+          </button>
+        </li>
+        <li class="nav-item">
+          <button class="nav-link" onclick="showTab('register')">
+            <i class="bi bi-person-plus me-1"></i>Register
+          </button>
+        </li>
+      </ul>
+
+      <!-- Login Form -->
+      <div id="loginForm">
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Username or Email</label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-person"></i></span>
+            <input type="text" id="loginUsername" class="form-control" placeholder="username or email" autocomplete="username" />
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Password</label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-lock"></i></span>
+            <input type="password" id="loginPassword" class="form-control" placeholder="••••••••" autocomplete="current-password" />
+            <button class="btn btn-outline-secondary" type="button" onclick="togglePw('loginPassword')">
+              <i class="bi bi-eye" id="pwIcon1"></i>
+            </button>
+          </div>
+        </div>
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <div class="form-check">
+            <input type="checkbox" class="form-check-input" id="rememberMe" />
+            <label class="form-check-label small" for="rememberMe">Remember me</label>
+          </div>
+          <a href="#" class="text-muted small" onclick="showForgotPassword()">Forgot password?</a>
+        </div>
+        <button class="btn btn-primary w-100" onclick="doLogin()" id="loginBtn">
+          <i class="bi bi-box-arrow-in-right me-1"></i>Login
+        </button>
+      </div>
+
+      <!-- Register Form -->
+      <div id="registerForm" style="display:none;">
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Username</label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-at"></i></span>
+            <input type="text" id="regUsername" class="form-control" placeholder="choose a username" />
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Email</label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+            <input type="email" id="regEmail" class="form-control" placeholder="you@example.com" />
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Password</label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-lock"></i></span>
+            <input type="password" id="regPassword" class="form-control" placeholder="min. 6 characters" />
+            <button class="btn btn-outline-secondary" type="button" onclick="togglePw('regPassword')">
+              <i class="bi bi-eye" id="pwIcon2"></i>
+            </button>
+          </div>
+        </div>
+        <div class="mb-4">
+          <label class="form-label small fw-semibold">Confirm Password</label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-lock-fill"></i></span>
+            <input type="password" id="regConfirm" class="form-control" placeholder="repeat password" />
+          </div>
+        </div>
+        <button class="btn btn-primary w-100" onclick="doRegister()" id="regBtn">
+          <i class="bi bi-person-check me-1"></i>Create Account
+        </button>
+      </div>
+
+      <!-- Forgot password form -->
+      <div id="forgotForm" style="display:none;">
+        <p class="text-muted small mb-3">Enter your email and we'll send a reset link.</p>
+        <div class="mb-3">
+          <input type="email" id="forgotEmail" class="form-control" placeholder="your@email.com" />
+        </div>
+        <div class="d-flex gap-2">
+          <button class="btn btn-primary flex-grow-1" onclick="doForgot()">Send Reset Link</button>
+          <button class="btn btn-outline-secondary" onclick="showTab('login')">Cancel</button>
+        </div>
+      </div>
+
+      <hr class="my-4" />
+      <p class="text-center text-muted small mb-0">
+        By signing in you agree to our
+        <a href="#" class="text-decoration-none">Terms</a> and
+        <a href="#" class="text-decoration-none">Privacy Policy</a>.
+      </p>
+    </div>
+  </div>
+
+  <script>
+    // Check for URL params
+    const params = new URLSearchParams(location.search);
+    if (params.get('error') === 'session_expired') {
+      showAlert('Your session has expired. Please log in again.', 'warning');
+    }
+    const nextUrl = params.get('next') || '/dashboard.html';
+
+    function showTab(tab) {
+      document.getElementById('loginForm').style.display    = tab === 'login'    ? '' : 'none';
+      document.getElementById('registerForm').style.display  = tab === 'register' ? '' : 'none';
+      document.getElementById('forgotForm').style.display    = tab === 'forgot'   ? '' : 'none';
+      document.querySelectorAll('#authTabs .nav-link').forEach((el, i) => {
+        el.classList.toggle('active', (i === 0 && tab === 'login') || (i === 1 && tab === 'register'));
+      });
+      hideAlert();
+    }
+
+    function showForgotPassword() {
+      document.getElementById('loginForm').style.display   = 'none';
+      document.getElementById('forgotForm').style.display  = '';
+      document.querySelectorAll('#authTabs .nav-link').forEach(el => el.classList.remove('active'));
+    }
+
+    function showAlert(msg, type = 'danger') {
+      const box = document.getElementById('alertBox');
+      box.className = `alert alert-${type} mb-3`;
+      box.innerHTML = msg;
+      box.style.display = '';
+    }
+    function hideAlert() { document.getElementById('alertBox').style.display = 'none'; }
+
+    function togglePw(fieldId) {
+      const f = document.getElementById(fieldId);
+      f.type = f.type === 'password' ? 'text' : 'password';
+    }
+
+    async function doLogin() {
+      const username = document.getElementById('loginUsername').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      if (!username || !password) { showAlert('Please enter username and password'); return; }
+
+      const btn = document.getElementById('loginBtn');
+      btn.disabled = true; btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Logging in...';
+
+      try {
+        const r = await fetch('/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({ username, password })
+        });
+        const data = await r.json();
+        if (r.ok && data.success) {
+          localStorage.setItem('nv_token', data.token);
+          localStorage.setItem('nv_user', JSON.stringify(data.user));
+          window.location = nextUrl;
+        } else {
+          showAlert(data.error || 'Login failed');
+        }
+      } catch(e) {
+        showAlert('Network error — please try again');
+      } finally {
+        btn.disabled = false; btn.innerHTML = '<i class="bi bi-box-arrow-in-right me-1"></i>Login';
+      }
+    }
+
+    async function doRegister() {
+      const username         = document.getElementById('regUsername').value.trim();
+      const email            = document.getElementById('regEmail').value.trim();
+      const password         = document.getElementById('regPassword').value;
+      const confirm_password = document.getElementById('regConfirm').value;
+      if (!username || !email || !password) { showAlert('All fields are required'); return; }
+
+      const btn = document.getElementById('regBtn');
+      btn.disabled = true;
+
+      try {
+        const r = await fetch('/auth/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({ username, email, password, confirm_password })
+        });
+        const data = await r.json();
+        if (r.ok && data.success) {
+          localStorage.setItem('nv_token', data.token);
+          localStorage.setItem('nv_user', JSON.stringify(data.user));
+          window.location = '/dashboard.html';
+        } else {
+          showAlert(data.error || 'Registration failed');
+        }
+      } catch(e) {
+        showAlert('Network error');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function doForgot() {
+      const email = document.getElementById('forgotEmail').value.trim();
+      if (!email) { showAlert('Enter your email address'); return; }
+      try {
+        const r = await fetch('/auth/forgot-password', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email })
+        });
+        const data = await r.json();
+        showAlert(data.message || 'Check your email for a reset link.', 'success');
+      } catch(e) { showAlert('Network error'); }
+    }
+
+    // Allow enter key to submit
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        const loginVisible = document.getElementById('loginForm').style.display !== 'none';
+        if (loginVisible) doLogin();
+      }
+    });
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
